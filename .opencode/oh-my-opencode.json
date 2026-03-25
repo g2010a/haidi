@@ -1,0 +1,108 @@
+{
+  "$schema": "https://raw.githubusercontent.com/code-yeongyu/oh-my-opencode/master/assets/oh-my-opencode.schema.json",
+
+  "agents": {
+    "sisyphus": {
+      "description": "Main orchestrator for Haidi Android app — delegates to GLM-5 for planning",
+      "model": "opencode/glm-5",
+      "temperature": 0.3,
+      "prompt_append": "For the Haidi project: always follow android-tdd skill. Read .ai/000_concept.md before any task. Route coding tasks to opencode/minimax-m2.5-free. Keep going until ./gradlew check passes."
+    },
+    "oracle": {
+      "description": "Architecture and debugging — Haidi inference service, AIDL interfaces",
+      "model": "opencode/minimax-m2.5-free",
+      "temperature": 0.1,
+      "prompt_append": "Focus on: Android Bound Services, AIDL, Kotlin coroutines, Room migrations, Ktor client config. Never suggest deleting tests."
+    },
+    "librarian": {
+      "description": "Documentation lookup — Google AI Edge, MediaPipe Tasks, OpenAI API spec",
+      "model": "opencode/glm-5",
+      "temperature": 0.5,
+      "prompt_append": "Use WebSearch for current docs on: google-ai-edge gallery models, MediaPipe Tasks API, OpenAI chat completions API spec, Hilt Android best practices."
+    },
+    "explore": {
+      "description": "Fast codebase grep — Haidi module structure",
+      "model": "opencode/minimax-m2.5-free",
+      "temperature": 0.2,
+      "prompt_append": "Haidi modules: app/ (UI), sdk/ (AIDL client), domain/ (pure Kotlin), data/ (Room, Ktor), core/ (utilities), features/*/."
+    },
+    "prometheus": {
+      "description": "Phase planning for Haidi — creates .ai/phases/NNN_*.md task files",
+      "model": "opencode/glm-5",
+      "temperature": 0.3,
+      "prompt_append": "Create self-contained phase task files. Each task must include: BDD scenario stubs (Given/When/Then), gradle command to verify, definition of done."
+    },
+    "atlas": {
+      "description": "Haidi orchestrator — executes phase plans with background subagents",
+      "model": "opencode/glm-5",
+      "temperature": 0.3,
+      "prompt_append": "For Haidi: route all implementation tasks to opencode/minimax-m2.5-free. Run ./gradlew check to verify. Do not stop until tests pass."
+    },
+    "sisyphus-junior": {
+      "description": "Implementation agent — writes code and tests for Haidi",
+      "model": "opencode/minimax-m2.5-free",
+      "temperature": 0.2,
+      "prompt_append": "Always write failing test FIRST. Use JUnit 5 + MockK for unit tests, Cucumber for BDD. Run ./gradlew test before committing. Follow AGENTS.md code standards."
+    }
+  },
+
+  "categories": {
+    "visual": {
+      "model": "opencode/gemini-3.1-pro",
+      "prompt_append": "Haidi uses Jetpack Compose + Material 3. Always use Material 3 components. Follow Hilt DI patterns."
+    },
+    "business-logic": {
+      "model": "opencode/minimax-m2.5-free",
+      "temperature": 0.2,
+      "prompt_append": "Domain layer must be pure Kotlin (no android.* imports). Use Coroutines + Flow. Room for persistence. Ktor for HTTP."
+    },
+    "quick": {
+      "model": "opencode/minimax-m2.5-free",
+      "temperature": 0.1,
+      "prompt_append": "For Haidi: run ./gradlew :module:test after changes. Never skip lint."
+    },
+    "android-test": {
+      "model": "opencode/minimax-m2.5-free",
+      "temperature": 0.1,
+      "prompt_append": "Write failing test FIRST. Unit: JUnit 5 + MockK in src/test/. BDD: Cucumber in src/androidTest/. Run ./gradlew test before committing."
+    }
+  },
+
+  "sisyphus_agent": {
+    "disabled": false,
+    "default_builder_enabled": false,
+    "planner_enabled": true,
+    "replace_plan": true
+  },
+
+  "background_task": {
+    "defaultConcurrency": 3,
+    "providerConcurrency": {
+      "opencode": 5
+    },
+    "modelConcurrency": {
+      "opencode/glm-5": 2,
+      "opencode/minimax-m2.5-free": 5,
+      "opencode/mimo-v2-pro-free": 3
+    }
+  },
+
+  "git_master": {
+    "commit_footer": false,
+    "include_co_authored_by": false
+  },
+
+  "disabled_agents": ["multimodal-looker", "hephaestus", "metis", "momus"],
+
+  "disabled_skills": ["playwright", "agent-browser"],
+
+  "disabled_mcps": ["grep_app"],
+
+  "disabled_hooks": [
+    "startup-toast",
+    "auto-update-checker",
+    "comment-checker",
+    "agent-usage-reminder",
+    "session-notification"
+  ]
+}
